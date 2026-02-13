@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Numenera - Character Sheet</title>
+    <!-- All fonts and dependencies are now served locally -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="crt-overlay"></div>
+    <div class="scanline"></div>
+
+    <div class="container">
+        <header>
+            <h1>STATEMENT OF CHARACTER</h1>
+            <div class="meta-controls">
+                <button id="save-btn" class="tape-btn"><span></span> SAVE STATEMENT</button>
+                <label for="load-file" class="tape-btn load-btn"><span></span> LOAD STATEMENT</label>
+                <input type="file" id="load-file" accept=".json" style="display: none;">
+            </div>
+        </header>
+
+        <section class="character-identity">
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" id="char-name" placeholder="Subject Name">
+            </div>
+            <div class="input-group">
+                <label>Descriptor</label>
+                <input type="text" id="char-descriptor" placeholder="e.g. Tough">
+            </div>
+            <div class="input-group">
+                <label>Type</label>
+                <input type="text" id="char-type" placeholder="e.g. Glaive">
+            </div>
+            <div class="input-group">
+                <label>Focus</label>
+                <input type="text" id="char-focus" placeholder="e.g. who Bears a Halo of Fire">
+            </div>
+            <div class="input-group">
+                <label>Tier</label>
+                <input type="number" id="char-tier" value="1" min="1" max="6" style="width: 50px; text-align: center;">
+            </div>
+            <div class="input-group full-width">
+                <label>Statement Notes</label>
+                <textarea id="char-notes" rows="2" placeholder="Additional details..."></textarea>
+            </div>
+        </section>
+
+        <main class="dashboard">
+            <!-- Stat Pools -->
+            <section class="stats-section">
+                <div class="action-bar">
+                    <label>CURRENT ACTION:</label>
+                    <input type="text" id="action-label" placeholder="e.g. Scramble, Attack, Sneak...">
+                </div>
+                <h2>STATISTICS</h2>
+
+                <div class="stat-card might">
+                    <h3>MIGHT</h3>
+                    <div class="pool-controls">
+                        <button class="adjust-btn minus" data-stat="might" data-action="decrease">-</button>
+                        <div class="pool-display">
+                            <input type="number" id="might-current" value="10">
+                            <span class="separator">/</span>
+                            <input type="number" id="might-max" value="10">
+                        </div>
+                        <button class="adjust-btn plus" data-stat="might" data-action="increase">+</button>
+                    </div>
+                    <div class="stat-footer">
+                        <label>Edge: <input type="number" id="might-edge" value="0"></label>
+                        <button class="roll-btn" data-stat="might">ROLL</button>
+                    </div>
+                </div>
+
+                <div class="stat-card speed">
+                    <h3>SPEED</h3>
+                    <div class="pool-controls">
+                        <button class="adjust-btn minus" data-stat="speed" data-action="decrease">-</button>
+                        <div class="pool-display">
+                            <input type="number" id="speed-current" value="10">
+                            <span class="separator">/</span>
+                            <input type="number" id="speed-max" value="10">
+                        </div>
+                        <button class="adjust-btn plus" data-stat="speed" data-action="increase">+</button>
+                    </div>
+                    <div class="stat-footer">
+                        <label>Edge: <input type="number" id="speed-edge" value="0"></label>
+                        <button class="roll-btn" data-stat="speed">ROLL</button>
+                    </div>
+                </div>
+
+                <div class="stat-card intellect">
+                    <h3>INTELLECT</h3>
+                    <div class="pool-controls">
+                        <button class="adjust-btn minus" data-stat="intellect" data-action="decrease">-</button>
+                        <div class="pool-display">
+                            <input type="number" id="intellect-current" value="10">
+                            <span class="separator">/</span>
+                            <input type="number" id="intellect-max" value="10">
+                        </div>
+                        <button class="adjust-btn plus" data-stat="intellect" data-action="increase">+</button>
+                    </div>
+                    <div class="stat-footer">
+                        <label>Edge: <input type="number" id="intellect-edge" value="0"></label>
+                        <button class="roll-btn" data-stat="intellect">ROLL</button>
+                    </div>
+                </div>
+
+                <!-- Dice Result Display -->
+                <div id="dice-result-overlay" class="hidden">
+                    <div class="dice-result-box">
+                        <h3 id="dice-stat-name">MIGHT ROLL</h3>
+                        <div class="dice-value" id="dice-value">20</div>
+                        <div class="dice-message" id="dice-message">MAJOR EFFECT!</div>
+
+                        <!-- Recovery Application Options -->
+                        <div id="recovery-options" class="hidden">
+                            <p style="color: #888; margin-bottom: 0.5rem; font-size: 0.8rem;">APPLY TO POOL:</p>
+                            <div class="recovery-pool-btns">
+                                <button class="pool-btn" data-pool="might">MIGHT</button>
+                                <button class="pool-btn" data-pool="speed">SPEED</button>
+                                <button class="pool-btn" data-pool="intellect">INTELLECT</button>
+                            </div>
+                        </div>
+
+                        <button id="close-dice-btn">CLOSE</button>
+                    </div>
+                </div>
+
+                <div class="stat-extras">
+                    <div class="input-group">
+                        <label>Effort</label>
+                        <input type="number" id="char-effort" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>XP</label>
+                        <input type="number" id="char-xp" value="0">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Auxiliary Systems (Recovery & Advancement) -->
+            <section class="auxiliary-systems">
+                <div class="aux-col">
+                    <h2>RECOVERY</h2>
+                    <div class="recovery-container">
+                        <div class="recovery-track">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="rec-action">
+                                <span class="checkmark"></span>
+                                1 Action
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="rec-ten-min">
+                                <span class="checkmark"></span>
+                                10 Mins
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="rec-one-hour">
+                                <span class="checkmark"></span>
+                                1 Hour
+                            </label>
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="rec-ten-hour">
+                                <span class="checkmark"></span>
+                                10 Hours
+                            </label>
+                        </div>
+                        <div class="recovery-controls">
+                            <button id="roll-recovery-btn">ROLL (1d6 + TIER)</button>
+                            <button id="reset-recovery-btn" title="Reset All Rolls">RESET</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aux-col border-left">
+                    <h2>ADVANCEMENT</h2>
+                    <div class="advancement-container">
+                        <div class="advancement-tracks">
+                            <div class="advancement-slot">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="adv-stats">
+                                    <span class="checkmark"></span>
+                                    +4 STATS
+                                </label>
+                                <button class="buy-btn" data-type="stats" data-cost="4">BUY</button>
+                            </div>
+                            <div class="advancement-slot">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="adv-edge">
+                                    <span class="checkmark"></span>
+                                    +1 EDGE
+                                </label>
+                                <button class="buy-btn" data-type="edge" data-cost="4">BUY</button>
+                            </div>
+                            <div class="advancement-slot">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="adv-effort">
+                                    <span class="checkmark"></span>
+                                    +1 EFFORT
+                                </label>
+                                <button class="buy-btn" data-type="effort" data-cost="4">BUY</button>
+                            </div>
+                            <div class="advancement-slot">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="adv-skill">
+                                    <span class="checkmark"></span>
+                                    SKILL
+                                </label>
+                                <button class="buy-btn" data-type="skill" data-cost="4">BUY</button>
+                            </div>
+                        </div>
+                        <div class="advance-tier-wrapper">
+                            <button id="advance-tier-btn" disabled>ADVANCE TIER</button>
+                            <p id="advance-msg" class="hidden">READY</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stress Mechanic -->
+            <section class="stress-section">
+                <h2>STRESS & TRAUMA</h2>
+                <div class="stress-container">
+                    <div class="stress-track">
+                        <h3>Current Stress</h3>
+                        <div class="pip-container">
+                            <div class="pip" id="stress-pip-0"></div>
+                            <div class="pip" id="stress-pip-1"></div>
+                            <div class="pip" id="stress-pip-2"></div>
+                        </div>
+                        <div class="stress-controls">
+                            <button id="add-stress-btn">ADD STRESS</button>
+                            <button id="subtract-stress-btn" class="secondary">SUBTRACT STRESS</button>
+                        </div>
+                    </div>
+
+                    <div class="stress-level-display">
+                        <h3>Stress Level</h3>
+                        <div class="big-number" id="stress-level-display">0</div>
+                        <p class="penalty-text" id="stress-penalty">No Penalty</p>
+                        <button id="burn-stress-btn" class="danger-btn">BURN STRESS (INTRUSION)</button>
+                    </div>
+                </div>
+
+                <div class="trauma-notes">
+                    <label>Trauma / Stress Effects</label>
+                    <textarea id="cat-trauma" placeholder="Manifestations of the stress..."></textarea>
+                </div>
+            </section>
+
+            <!-- Abilities Section -->
+            <section class="abilities-section">
+                <h2>TIER ABILITIES</h2>
+                <div class="abilities-container">
+                    <div id="abilities-list">
+                        <!-- Dynamic Abilities -->
+                    </div>
+                    <button id="add-ability-btn" class="secondary-btn" title="Add New Ability">+ ADD ABILITY</button>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section class="skills-section">
+                <h2>SKILLS</h2>
+                <div class="skills-container">
+                    <div id="skills-list">
+                        <!-- Dynamic Skills -->
+                    </div>
+                    <button id="add-skill-btn" class="secondary-btn" title="Add New Skill">+ ADD SKILL</button>
+                </div>
+            </section>
+
+            <!-- Equipment Section -->
+            <section class="equipment-section">
+                <h2>EQUIPMENT</h2>
+                <div class="equipment-container">
+                    <div class="armor-display">
+                        <div class="input-group">
+                            <label>ARMOR VALUE</label>
+                            <input type="number" id="char-armor" value="0">
+                        </div>
+                        <p class="stat-explanation">Reduces damage. Might cost Speed.</p>
+                    </div>
+                    <div class="inventory-list-container">
+                        <div class="input-group full-width">
+                            <label>INVENTORY & CYPHERS</label>
+                            <div id="inventory-list">
+                                <!-- Dynamic Items -->
+                            </div>
+                            <button id="add-item-btn" class="secondary-btn" title="Add New Item">+ ADD ITEM</button>
+                        </div>
+                    </div>
+                </div>
+    </div>
+    </section>
+
+    <!-- Roll History -->
+    <section class="log-section">
+        <h2>SYSTEM LOG</h2>
+        <div class="log-container">
+            <div class="log-output" id="roll-history-log">
+                <!-- Logs will appear here -->
+                <div class="log-entry system-msg">> SYSTEM INITIALIZED...</div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer>
+        <div class="tape-deck">
+            <div class="tape-window">
+                <div class="spool left"></div>
+                <div class="tape-label">MAGSUS ARCHIVES</div>
+                <div class="spool right"></div>
+            </div>
+        </div>
+        <p>Cypher System & The Magnus Archives Fan Content</p>
+    </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
